@@ -5,8 +5,8 @@ end
 
 local allProfessions = {}
 for skill, name in pairs(ns.data.professions) do allProfessions[skill] = name end
-local unrestricted = ns.BuildRankings(allProfessions)
-local filtered, noRanks = ns.BuildRankings({})
+local unrestricted = ns.BuildRankings(allProfessions, "Osiris")
+local filtered, noRanks = ns.BuildRankings({}, "Osiris")
 local gated, gatedProfile, gatedSlot
 assert(ns.data.rankLimit == 20)
 assert(filtered.holy and filtered.shadow, "Both raid lists are required")
@@ -170,6 +170,7 @@ local function Fire(event)
     events.scripts.OnEvent(events, event)
 end
 Fire("PLAYER_LOGIN")
+assert(PriestBiSDB.preset == "Osiris", "Existing installs default to Osiris")
 for slot = 11, 12 do
     local id = equipped[slot]
     GameTooltip:SetInventoryItem("player", slot)
@@ -203,6 +204,22 @@ Fire("PLAYER_EQUIPMENT_CHANGED")
 AssertNeckComparison("Nacreous Shell Necklace", "+7.3%", "0.0%")
 bags[4] = { 18723, 19426 }
 Fire("BAG_UPDATE_DELAYED")
+AssertNeckComparison("Orb of the Darkmoon", "0.0%", "-6.8%")
+PriestBiSMinimapButton.scripts.OnClick(nil, "RightButton")
+local presetOptions = OptionButtons()
+for _, choice in ipairs({
+    { "Pawn", "Pawn", 18 }, { "WowTBC", "WowTBC", 3 }, { "Icy Veins", "IcyVeins", 2 }, { "Wowhead", "Wowhead", 1 },
+}) do
+    local label, key, rank = unpack(choice)
+    presetOptions[label].scripts.OnClick()
+    assert(PriestBiSDB.preset == key and window.rows[rank].itemID == 22403)
+    assert(window.footer.text:find("Website preset: " .. label, 1, true))
+    local updated = Frame()
+    callback(updated, { id = 22403 })
+    assert(updated.lines[1]:match("Shadow #" .. rank .. "$"))
+end
+AssertNeckComparison("Nacreous Shell Necklace", "0.0%")
+presetOptions.Osiris.scripts.OnClick()
 AssertNeckComparison("Orb of the Darkmoon", "0.0%", "-6.8%")
 window.choices.holy.scripts.OnClick()
 assert(window.comparison.text:find("Animated Chain Necklace", 1, true))
@@ -282,7 +299,7 @@ callback(tip, { id = gated })
 assert(#tip.lines > 0 and table.concat(tip.lines, "\n") == table.concat(rowTip.lines, "\n"))
 
 local both, bothRanks
-for id, record in pairs(select(2, ns.BuildRankings(allProfessions))) do
+for id, record in pairs(select(2, ns.BuildRankings(allProfessions, "Osiris"))) do
     if record.holy and record.shadow and noRanks[id] and noRanks[id].holy and noRanks[id].shadow then
         both, bothRanks = id, record
         break
@@ -348,7 +365,7 @@ local libs = {
     },
 }
 LibStub = function(name) return libs[name] end
-PriestBiSDB = { minimapAngle = math.rad(90), showSpecs = "shadow" }
+PriestBiSDB = { minimapAngle = math.rad(90), showSpecs = "shadow", preset = "Pawn" }
 local right, relayouts = true, 0
 TitanGetVar = function(name, key)
     assert(name == "PriestBiS" and key == "DisplayOnRightSide")
@@ -368,6 +385,7 @@ assert(buttonSize == 24 and not PriestBiSMinimapButton)
 launcher.OnClick(nil, "LeftButton")
 assert(PriestBiSWindow:IsShown())
 assert(PriestBiSWindow.heading.text:find("Shadow Raid", 1, true))
+assert(PriestBiSWindow.footer.text:find("Website preset: Pawn", 1, true), "Saved preset must load before opening the window")
 launcher.OnClick(nil, "RightButton")
 assert(PriestBiSWindow:IsShown())
 local titanOptions = OptionButtons()

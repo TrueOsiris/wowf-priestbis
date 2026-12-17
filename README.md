@@ -1,0 +1,120 @@
+# PriestBiS
+
+**WoW Forever 1.60.1 · Holy and Shadow Priest · Raid Best in Slot**
+
+PriestBiS brings the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/) into the game. It shows the top 20 raid items per slot for Holy and Shadow, filters out profession-locked gear you can't use, and compares each candidate with the best item you already own for that slot.
+
+[Download the latest release](https://github.com/TrueOsiris/wowf-priestbis/releases/latest) · [Browse the source rankings](https://www.timmer.ninja/wow-forever-1.60.1/)
+
+## Table of contents
+
+- [Builds](#builds)
+- [Installation](#installation)
+- [In-game controls](#in-game-controls)
+- [How rankings work](#how-rankings-work)
+- [Development setup](#development-setup)
+- [Regenerating ranking data](#regenerating-ranking-data)
+- [Testing and releases](#testing-and-releases)
+
+## Builds
+
+| Specialization | Raid rankings (addon source) | Dungeon rankings (website only) |
+| --- | --- | --- |
+| **Holy** | [Holy Raid](https://www.timmer.ninja/wow-forever-1.60.1/bis-holypriest-raid.php) | [Holy Dungeons](https://www.timmer.ninja/wow-forever-1.60.1/bis-holypriest-dungeon.php) |
+| **Shadow** | [Shadow Raid](https://www.timmer.ninja/wow-forever-1.60.1/bis-shadowpriest-raid.php) | [Shadow Dungeons](https://www.timmer.ninja/wow-forever-1.60.1/bis-shadowpriest-dungeon.php) |
+
+## Installation
+
+- **Manual install:** Download `PriestBiS-x.y.z-curse.zip` from [GitHub Releases](https://github.com/TrueOsiris/wowf-priestbis/releases) and extract it into `_forever_\Interface\AddOns`. The result should be `PriestBiS\PriestBiS.toc`, without an extra enclosing folder.
+- **WowUp:** The release provides `PriestBiS-vx.y.z-wowup-forever.zip` and `release.json` for the WowUp feed.
+
+## In-game controls
+
+| Action | Where to find it |
+| --- | --- |
+| Open the rankings | Left-click the minimap shield or the Titan Panel entry, or type `/priestbis`. |
+| Show Holy, Shadow, or both | Right-click either launcher or open **Options → AddOns → PriestBiS**. This setting also filters tooltip ranks. |
+| Change stat weights | Use the same options page to select **Osiris** (default), **Wowhead**, **Pawn**, **WowTBC**, or **Icy Veins**. |
+| Move the Titan launcher | Add **PriestBiS** under Titan Panel's **General** category, then set **Align right in Titan Panel** in the addon's options. |
+| Manage the minimap shield with SexyMap | Use SexyMap's **Buttons** settings. |
+
+Pick a specialization and equipment slot, then scroll through the top 20. Hover a row to see the item tooltip. Ranked items also show their raid ranks in regular item tooltips, including equipped gear on the character sheet.
+
+## How rankings work
+
+<details open>
+<summary><strong>Stat weights and professions</strong></summary>
+
+The selected preset drives the ranking window, tooltip ranks, and owned-item comparisons for both specs. Choose the same preset and profession filters on the website to compare results. Wowhead, WowTBC, and Icy Veins presets are estimates, not published numeric weights.
+
+The addon detects learned professions automatically. It checks profession membership, not skill level or specialization. Shadow rankings omit pure healer gear.
+
+</details>
+
+<details open>
+<summary><strong>What the comparison percentage means</strong></summary>
+
+The right column compares each item with the highest-scoring item you already own for that specialization and slot. Equipped gear and carried bags count; the bank does not. The baseline is named above the list and may be outside the top 20.
+
+| Result | Meaning |
+| --- | --- |
+| Green `+%` | Higher weighted score than your best owned item |
+| Red `-%` | Lower weighted score than your best owned item |
+| `0.0%` | A tie at the displayed precision |
+| `N/A` | No positively scored owned item to compare against |
+
+Rings and trinkets use the best owned item of their type, not the weaker equipped one. Weapon categories are compared separately. These percentages describe weighted gear scores, not predicted DPS or healing gains.
+
+</details>
+
+<details>
+<summary><strong>Five-piece set assumptions</strong></summary>
+
+The rankings assume five pieces of **Vestments of Conviction** for Holy or **Raiments of Conviction** for Shadow. Each matching piece gets one fifth of the scorable set stats active at five pieces. Cooldown reductions are not scored. The addon ranks individual slots; it does not optimize a full outfit or import browser preferences, custom weights, or enchants.
+
+</details>
+
+## Development setup
+
+Clone this repository into `_forever_\Interface\AddOns\PriestBiS-dev`. From that checkout, generate the ignored development TOC with PowerShell:
+
+```powershell
+.\.github\new-dev-toc.ps1
+```
+
+Re-run this command after changing [PriestBiS.toc](PriestBiS.toc). You can enable the development and release copies together: the dev copy has separate settings, icons, an AddOns category, and `/priestbisdev`. If both are enabled, only the release copy adds ranks to item tooltips.
+
+| File | Role |
+| --- | --- |
+| [PriestBiS.lua](PriestBiS.lua) | In-game window, launchers, settings, inventory scanning, and tooltip integration |
+| [Rankings.lua](Rankings.lua) | Profession-filtered rankings, item rank lookup, and best-owned comparison selection |
+| [Data.lua](Data.lua) | Generated raid ranking candidates and owned-item score data |
+| [PriestBiS.toc](PriestBiS.toc) | Canonical install manifest and release version |
+| [tests/PriestBiS.spec.lua](tests/PriestBiS.spec.lua) | Lua 5.1 regression tests with mocked WoW APIs |
+
+## Regenerating ranking data
+
+The addon ships with its data and does not contact the website in game. Do not edit [Data.lua](Data.lua) by hand. The exporter lives in the separate `timmer-bis-builder` workspace, not in this checkout. After refreshing the website catalog, run these Node.js commands from the WoW workspace root:
+
+```powershell
+node timmer-bis-builder\export-priest-addon.cjs
+node timmer-bis-builder\export-priest-addon.cjs --check
+```
+
+The exporter uses the website's scoring logic and verifies the Raid top 20 for both specs, every bundled preset, and every relevant profession combination.
+
+## Testing and releases
+
+Run the regression suite with Lua 5.1 from the addon checkout:
+
+```powershell
+lua tests\PriestBiS.spec.lua
+```
+
+To build the release archives locally, use PowerShell with a fresh output directory:
+
+```powershell
+.\.github\package.ps1 -OutputDirectory (Join-Path $env:TEMP "priestbis-release")
+```
+
+Bump the version in [PriestBiS.toc](PriestBiS.toc) before publishing a new release. The [GitHub Actions workflow](.github/workflows/release.yml) builds both ZIPs on `main`, tests the unpacked addon, and publishes the assets if that version does not already have a release. Both ZIPs use the canonical `PriestBiS` folder and TOC. Upload the CurseForge ZIP to CurseForge manually.

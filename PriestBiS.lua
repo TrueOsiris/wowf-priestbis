@@ -36,14 +36,15 @@ local function ReadProfessions()
     return known
 end
 
-local function UpdateRankings()
+local function UpdateRankings(force)
+    if not db then return end
     local known = ReadProfessions()
-    local changed = not lists
+    local changed = force or not lists
     for skill in pairs(data.professions) do
         if known[skill] ~= (professions and professions[skill]) then changed = true end
     end
     professions = known
-    if changed then lists, ranks = ns.BuildRankings(professions) end
+    if changed then lists, ranks = ns.BuildRankings(professions, db.preset) end
 end
 
 local function Text(parent, template, justify)
@@ -142,7 +143,7 @@ local function Render()
     table.sort(known)
     panel.status:SetText("Profession filter: " .. (#known > 0 and table.concat(known, ", ") or "no relevant professions"))
     panel.heading:SetText(data.slots[slot] .. "  |  " .. ns.labels[spec] .. " Raid")
-    local baselineName, baseline = ns.BestOwnedItem(spec, slot, ReadOwnedItems(), professions)
+    local baselineName, baseline = ns.BestOwnedItem(spec, slot, ReadOwnedItems(), professions, db.preset)
     if baselineName and baseline > 0 then
         panel.comparison:SetText("Compared to best owned: " .. baselineName)
     elseif baselineName then
@@ -150,8 +151,9 @@ local function Render()
     else
         panel.comparison:SetText("No scored item equipped or in bags for this slot.")
     end
-    local config = data.profiles[spec]
-    panel.footer:SetText("Website preset: " .. config.preset .. "  |  5-piece " .. config.setName .. "  |  Gear: " .. data.snapshot)
+    local config = data.profiles[db.preset][spec]
+    panel.footer:SetText("Website preset: " .. (ns.presetLabels[db.preset] or db.preset)
+        .. "  |  5-piece " .. config.setName .. "  |  Gear: " .. data.snapshot)
     for key, button in pairs(panel.choices) do
         if key == spec or key == slot then button:LockHighlight() else button:UnlockHighlight() end
     end
@@ -308,14 +310,23 @@ local function RegisterOptions()
     hint:SetPoint("TOPLEFT", 16, -52)
     hint:SetText("Show raid rankings and tooltip ranks for:")
 
-    local buttons = {}
+    local buttons, presetButtons = {}, {}
+    local presetHint = Text(options, "GameFontHighlight")
+    presetHint:SetPoint("TOPLEFT", 16, -116)
+    presetHint:SetText("Stat weight preset (applies to both specs):")
+    local sourceNote = Text(options, "GameFontDisableSmall")
+    sourceNote:SetPoint("TOPLEFT", 16, -170)
+    sourceNote:SetText("Wowhead, WowTBC, and Icy Veins weights are estimates.")
     local align = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
-    align:SetPoint("TOPLEFT", 16, -116)
+    align:SetPoint("TOPLEFT", 16, -201)
     local alignLabel = Text(align, "GameFontHighlight")
     alignLabel:SetPoint("LEFT", align, "RIGHT", 4, 0)
     local function RefreshOptions()
         for value, button in pairs(buttons) do
             if db.showSpecs == value then button:LockHighlight() else button:UnlockHighlight() end
+        end
+        for value, button in pairs(presetButtons) do
+            if db.preset == value then button:LockHighlight() else button:UnlockHighlight() end
         end
         local right = TitanAlignment()
         if right == nil then align:Disable() else align:Enable() end
@@ -335,6 +346,21 @@ local function RegisterOptions()
         end)
         button:SetPoint("TOPLEFT", 16 + (index - 1) * 102, -75)
         buttons[value] = button
+    end
+    for index, value in ipairs(data.presets) do
+        local label = ns.presetLabels[value] or value
+        local button = Button(options, 88, 24, label, function()
+            if db.preset == value then return end
+            db.preset = value
+            UpdateRankings(true)
+            if panel and panel:IsShown() then
+                panel.scroll:SetVerticalScroll(0)
+                Render()
+            end
+            RefreshOptions()
+        end)
+        button:SetPoint("TOPLEFT", 16 + (index - 1) * 92, -139)
+        presetButtons[value] = button
     end
     align:SetScript("OnClick", function(self)
         if TitanAlignment() ~= nil then
@@ -504,10 +530,11 @@ events:RegisterEvent("SKILL_LINES_CHANGED")
 events:RegisterEvent("BAG_UPDATE_DELAYED")
 events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 events:SetScript("OnEvent", function(_, event)
-    if event ~= "BAG_UPDATE_DELAYED" and event ~= "PLAYER_EQUIPMENT_CHANGED" then UpdateRankings() end
     if event == "PLAYER_LOGIN" then
         if type(_G[dbKey]) ~= "table" then _G[dbKey] = {} end
         db = _G[dbKey]
+        if not data.profiles[db.preset] then db.preset = "Osiris" end
+        UpdateRankings()
         local visible = db.showSpecs
         if visible == "holy" or visible == "shadow" then
             spec = visible
@@ -531,8 +558,9 @@ events:SetScript("OnEvent", function(_, event)
         CreateLauncher()
         RegisterOptions()
         InstallTooltips()
-    elseif panel and panel:IsShown() then
-        Render()
+    elseif db then
+        if event ~= "BAG_UPDATE_DELAYED" and event ~= "PLAYER_EQUIPMENT_CHANGED" then UpdateRankings() end
+        if panel and panel:IsShown() then Render() end
     end
 end)
 

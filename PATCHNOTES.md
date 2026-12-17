@@ -2,27 +2,24 @@
 
 Newest version first. Rankings come from the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/).
 
-## 1.2.18 (unreleased)
+## 1.2.18
 
 - Osiris preset: Shadow Spell Pierce now scores **0.2** per 1% instead of 1. Holy stays at 0.
 - Rebuilt the Osiris Shadow Raid and Dungeon rankings, tooltip ranks, and owned-item comparisons for the new weight.
 
-## 1.2.17 (unreleased)
+## 1.2.17 (not released)
 
 - Spell Pierce weights for the Pawn (0.08), Wowhead (0.6), WowTBC (0) and Icy Veins (0.55) Shadow presets are back to their source values. Only Osiris uses the custom weight.
 
-## 1.2.16 (unreleased)
-
-- Spell Pierce now counts toward item scores: 1 point per 1% for Shadow in every preset, and 0 for Holy.
-- New **Raid** / **Dungeon** switch in the ranking window. The saved mode also applies to tooltip ranks and owned-item comparisons.
-- Tooltips name the active mode, for example `PriestBiS Dungeon (Neck)`.
-- New version scheme: the patch number goes up with every addon change.
-
-## 1.3.0
+## 1.2.16 (not released)
 
 - Stat weight preset options: **Osiris** (default), **Wowhead**, **Pawn**, **WowTBC**, and an estimated **Icy Veins** preset. The selected preset applies to the ranking window, tooltip ranks, and owned-item comparisons.
 - Osiris weights put Nacreous Shell Necklace at #2 for Shadow Raid, the same as the website.
+- Spell Pierce now counts toward item scores: 1 point per 1% for Shadow in every preset, and 0 for Holy.
+- New **Raid** / **Dungeon** switch in the ranking window. The saved mode also applies to tooltip ranks and owned-item comparisons.
+- Tooltips name the active mode, for example `PriestBiS Dungeon (Neck)`.
 - `README.txt` was replaced by a development `README.md` with a table of contents and links to the source builds.
+- New version scheme: the patch number goes up with every addon change.
 
 ## 1.2.1
 

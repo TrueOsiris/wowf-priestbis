@@ -100,6 +100,27 @@ local function HideItem(row)
     end
 end
 
+local function LinkItem(row, button)
+    local id = row.itemID
+    if not id or button ~= "LeftButton" or not IsModifiedClick("CHATLINK") then return end
+    local item = Item:CreateFromItemID(id)
+    local function InsertLink()
+        if row.itemID ~= id or not row:IsVisible() then return end
+        local link = item:GetItemLink()
+        if not link then
+            UIErrorsFrame:AddMessage("PriestBiS: Item link unavailable for " .. data.items[id][1], 1, 0, 0)
+            return
+        end
+        local insert = ChatFrameUtil and ChatFrameUtil.InsertLink or ChatEdit_InsertLink
+        insert(link)
+    end
+    if item:IsItemDataCached() then
+        InsertLink()
+    else
+        item:ContinueOnItemLoad(InsertLink)
+    end
+end
+
 local function ReadOwnedItems()
     local ids = {}
     local function Add(id)
@@ -272,10 +293,10 @@ local function CreatePanel()
     panel.scroll:SetScrollChild(panel.scrollChild)
     panel.rows = {}
     for index = 1, data.rankLimit do
-        local row = CreateFrame("Frame", nil, panel.scrollChild)
+        local row = CreateFrame("Button", nil, panel.scrollChild)
         row:SetSize(listWidth, rowStep - 2)
         row:SetPoint("TOPLEFT", 0, -(index - 1) * rowStep)
-        row:EnableMouse(true)
+        row:SetScript("OnClick", LinkItem)
         row:SetScript("OnEnter", ShowItem)
         row:SetScript("OnLeave", HideItem)
         row:SetScript("OnHide", HideItem)

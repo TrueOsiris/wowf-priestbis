@@ -153,6 +153,7 @@ local cached, pending = {}, {}
 Item = { CreateFromItemID = function(_, id)
     return {
         IsItemDataCached = function() return cached[id] ~= false end,
+        GetItemLink = function() if cached[id] ~= false then return "|Hitem:" .. id .. "|h[Test]|h" end end,
         ContinueOnItemLoad = function(_, ready) pending[id] = ready end,
     }
 end }
@@ -259,6 +260,22 @@ assert(window.scroll:GetVerticalScroll() == 0)
 
 local first, second = window.rows[1], window.rows[2]
 local firstID, secondID = first.itemID, second.itemID
+local linking, links = false, {}
+function IsModifiedClick(action) return action == "CHATLINK" and linking end
+function ChatEdit_InsertLink(link) links[#links + 1] = assert(link) end
+first.scripts.OnClick(first, "LeftButton")
+linking = true
+first.scripts.OnClick(first, "RightButton")
+assert(#links == 0, "Only a modified left click should insert a link")
+first.scripts.OnClick(first, "LeftButton")
+assert(#links == 1 and links[1] == "|Hitem:" .. firstID .. "|h[Test]|h")
+cached[secondID] = false
+second.scripts.OnClick(second, "LeftButton")
+linking = false
+assert(#links == 1)
+cached[secondID] = true
+pending[secondID]()
+assert(#links == 2 and links[2] == "|Hitem:" .. secondID .. "|h[Test]|h")
 local rowTip = PriestBiSItemTooltip
 cached[firstID], cached[secondID] = false, false
 first.scripts.OnEnter(first)

@@ -237,7 +237,8 @@ equipped[2] = nil
 bags[4] = { 18723 }
 Fire("BAG_UPDATE_DELAYED")
 assert(not noRanks[18723].shadow, "Fixture must be outside the Shadow top 20")
-AssertNeckComparison("Animated Chain Necklace", "+181.3%", "+76.5%")
+-- The exact 181.25% midpoint formats differently on Windows and Linux.
+AssertNeckComparison("Animated Chain Necklace", string.format("%+.1f%%", 181.25), "+76.5%")
 bags[4] = { 12019 }
 Fire("BAG_UPDATE_DELAYED")
 AssertNeckComparison("No positive comparison score: Cerulean Talisman", "N/A")

@@ -386,4 +386,48 @@ assert(PriestBiSDB.showSpecs == "both" and PriestBiSWindow.choices.holy:IsShown(
 launcher.OnClick(nil, "LeftButton")
 assert(not PriestBiSWindow:IsShown())
 
+local releaseLauncher = launcher
+local releaseCategory = category
+local releaseSlash = SlashCmdList.PRIESTBIS
+local releaseDB = PriestBiSDB
+local loadedRelease = true
+C_AddOns = { IsAddOnLoaded = function(name) return name == "PriestBiS" and loadedRelease end }
+Settings.RegisterCanvasLayoutCategory = function(frame, name)
+    assert(name == "PriestBiS (Dev)")
+    return { GetID = function() return name end, frame = frame }
+end
+libs["LibDataBroker-1.1"].NewDataObject = function(_, name, data)
+    assert(name == "PriestBiS-dev")
+    launcher = data
+    return data
+end
+libs["LibDBIcon-1.0"].Register = function(_, name, data, settings)
+    assert(name == "PriestBiS-dev" and data == launcher)
+    registered = settings
+end
+TitanGetVar = function(name, key)
+    assert(name == "PriestBiS-dev" and key == "DisplayOnRightSide")
+    return false
+end
+GameTooltip.GetPrimaryTooltipData = function() end
+assert(loadfile("PriestBiS.lua"))("PriestBiS-dev", ns)
+listener.scripts.OnEvent(listener, "PLAYER_LOGIN")
+assert(launcher.label == "PriestBiS (Dev)" and launcher ~= releaseLauncher)
+assert(registered == PriestBiSDevDB.minimap and registered ~= releaseDB.minimap)
+assert(category:GetID() ~= releaseCategory:GetID())
+assert(SlashCmdList.PRIESTBIS == releaseSlash and SLASH_PRIESTBISDEV1 == "/priestbisdev")
+SlashCmdList.PRIESTBISDEV()
+assert(PriestBiSDevWindow:IsShown() and not PriestBiSWindow:IsShown())
+releaseSlash()
+assert(PriestBiSDevWindow:IsShown() and PriestBiSWindow:IsShown())
+launcher.OnClick(nil, "RightButton")
+OptionButtons().Shadow.scripts.OnClick()
+assert(PriestBiSDevDB.showSpecs == "shadow" and releaseDB.showSpecs == "both")
+tip.lines = {}
+callback(tip, { id = both })
+assert(#tip.lines == 0, "Only the installed release may annotate item tooltips while both copies are loaded")
+loadedRelease = false
+callback(tip, { id = both })
+assert(#tip.lines == 1 and tip.lines[1]:find("PriestBiS (Dev) Raid", 1, true))
+
 print("PriestBiS ranking, profession refresh, window and tooltip tests passed.")

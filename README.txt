@@ -7,9 +7,12 @@ https://github.com/TrueOsiris/wowf-priestbis/releases
 
 Upload PriestBiS-x.y.z-curse.zip to CurseForge, or install it manually.
 WowUp uses PriestBiS-vx.y.z-wowup-forever.zip and the release.json asset.
-Both ZIPs install the same PriestBiS folder. The local development folder
-uses PriestBiS-dev.toc instead; keep both TOCs in sync and bump their version
-before pushing a new release. Don't enable both local and packaged copies.
+Both ZIPs install the PriestBiS folder with PriestBiS.toc. Bump that TOC's
+version before pushing a new release. In the local PriestBiS-dev folder,
+run .\.github\new-dev-toc.ps1 to generate the ignored development TOC.
+Both copies can be enabled: the dev copy has separate settings, icons,
+an AddOns category and /priestbisdev. When both are enabled, only the
+release copy adds ranks to item tooltips.
 The GitHub workflow builds and tests both ZIPs on main and publishes the
 first successful build for each version. CurseForge upload is manual.
 

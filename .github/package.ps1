@@ -3,8 +3,6 @@ param([Parameter(Mandatory)][string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $toc = Get-Content -LiteralPath (Join-Path $root 'PriestBiS.toc')
-$devToc = Get-Content -LiteralPath (Join-Path $root 'PriestBiS-dev.toc')
-if (($toc -join "`n") -cne ($devToc -join "`n")) { throw 'The development and release TOCs must match.' }
 $versionLine = @($toc | Where-Object { $_ -match '^## Version:' })
 if ($versionLine.Count -ne 1 -or $versionLine[0] -notmatch '^## Version: (\d+\.\d+\.\d+)$') {
     throw 'Expected exactly one major.minor.patch Version in PriestBiS.toc.'

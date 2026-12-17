@@ -1,10 +1,15 @@
-local _, ns = ...
+local addonName, ns = ...
+local dev = addonName == "PriestBiS-dev"
+local prefix = dev and "PriestBiSDev" or "PriestBiS"
+local titleName = dev and "PriestBiS (Dev)" or "PriestBiS"
+local dbKey = prefix .. "DB"
+local db
 local data = ns.data
 local spec, slot = "holy", 1
 local professions, lists, ranks
 local panel, minimapButton, itemTooltip, hoverRequest
 local optionsCategory
-local addonName, titanAlignment = "PriestBiS", "DisplayOnRightSide"
+local titanAlignment = "DisplayOnRightSide"
 local icon = "Interface\\Icons\\Spell_Holy_PowerWordShield"
 local rowStep, listWidth, listHeight = 39, 405, 375
 
@@ -151,7 +156,7 @@ local function Render()
         if key == spec or key == slot then button:LockHighlight() else button:UnlockHighlight() end
     end
     for _, value in ipairs(ns.specs) do
-        panel.choices[value]:SetShown(PriestBiSDB.showSpecs == "both")
+        panel.choices[value]:SetShown(db.showSpecs == "both")
     end
     local top = lists[spec][slot]
     panel.scrollChild:SetHeight(math.max(listHeight, #top * rowStep))
@@ -176,7 +181,7 @@ local function Render()
 end
 
 local function CreatePanel()
-    panel = CreateFrame("Frame", "PriestBiSWindow", UIParent, "BackdropTemplate")
+    panel = CreateFrame("Frame", prefix .. "Window", UIParent, "BackdropTemplate")
     panel:SetSize(620, 540)
     panel:SetPoint("CENTER")
     panel:SetFrameStrata("DIALOG")
@@ -189,7 +194,7 @@ local function CreatePanel()
         edgeSize = 24, insets = { left = 6, right = 6, top = 6, bottom = 6 },
     })
     panel:Hide()
-    table.insert(UISpecialFrames, "PriestBiSWindow")
+    table.insert(UISpecialFrames, prefix .. "Window")
 
     local title = CreateFrame("Frame", nil, panel)
     title:SetSize(510, 24)
@@ -200,7 +205,7 @@ local function CreatePanel()
     title:SetScript("OnDragStop", function() panel:StopMovingOrSizing() end)
     local titleText = Text(title, "GameFontNormalLarge", "CENTER")
     titleText:SetPoint("CENTER")
-    titleText:SetText("PriestBiS")
+    titleText:SetText(titleName)
     local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -4, -4)
     close:SetScript("OnClick", function() panel:Hide() end)
@@ -241,7 +246,7 @@ local function CreatePanel()
     panel.empty = Text(panel, "GameFontHighlight")
     panel.empty:SetPoint("TOPLEFT", 179, -144)
     panel.empty:SetText("No eligible items for this slot.")
-    panel.scroll = CreateFrame("ScrollFrame", "PriestBiSRankingScroll", panel, "UIPanelScrollFrameTemplate")
+    panel.scroll = CreateFrame("ScrollFrame", prefix .. "RankingScroll", panel, "UIPanelScrollFrameTemplate")
     panel.scroll:SetSize(listWidth, listHeight)
     panel.scroll:SetPoint("TOPLEFT", 179, -132)
     panel.scroll:EnableMouseWheel(true)
@@ -295,10 +300,10 @@ end
 
 local function RegisterOptions()
     if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then return end
-    local options = CreateFrame("Frame", "PriestBiSOptions")
+    local options = CreateFrame("Frame", prefix .. "Options")
     local title = Text(options, "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
-    title:SetText(addonName)
+    title:SetText(titleName)
     local hint = Text(options, "GameFontHighlight")
     hint:SetPoint("TOPLEFT", 16, -52)
     hint:SetText("Show raid rankings and tooltip ranks for:")
@@ -310,7 +315,7 @@ local function RegisterOptions()
     alignLabel:SetPoint("LEFT", align, "RIGHT", 4, 0)
     local function RefreshOptions()
         for value, button in pairs(buttons) do
-            if PriestBiSDB.showSpecs == value then button:LockHighlight() else button:UnlockHighlight() end
+            if db.showSpecs == value then button:LockHighlight() else button:UnlockHighlight() end
         end
         local right = TitanAlignment()
         if right == nil then align:Disable() else align:Enable() end
@@ -320,7 +325,7 @@ local function RegisterOptions()
     end
     for index, value in ipairs({ "holy", "shadow", "both" }) do
         local button = Button(options, 98, 24, ns.labels[value] or "Both", function()
-            PriestBiSDB.showSpecs = value
+            db.showSpecs = value
             if value ~= "both" then spec = value end
             if panel and panel:IsShown() then
                 panel.scroll:SetVerticalScroll(0)
@@ -339,7 +344,7 @@ local function RegisterOptions()
         RefreshOptions()
     end)
     options:SetScript("OnShow", RefreshOptions)
-    optionsCategory = Settings.RegisterCanvasLayoutCategory(options, addonName)
+    optionsCategory = Settings.RegisterCanvasLayoutCategory(options, titleName)
     Settings.RegisterAddOnCategory(optionsCategory)
 end
 
@@ -352,7 +357,7 @@ local function LauncherClick(_, button)
 end
 
 local function PlaceMinimapButton()
-    local angle = math.rad(PriestBiSDB.minimap.minimapPos)
+    local angle = math.rad(db.minimap.minimapPos)
     local width, height = Minimap:GetSize()
     minimapButton:ClearAllPoints()
     minimapButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * width / 2, math.sin(angle) * height / 2)
@@ -363,12 +368,12 @@ local function DragMinimapButton()
     local cx, cy = Minimap:GetCenter()
     local scale = Minimap:GetEffectiveScale()
     if not cx then return end
-    PriestBiSDB.minimap.minimapPos = math.deg(math.atan2(y / scale - cy, x / scale - cx)) % 360
+    db.minimap.minimapPos = math.deg(math.atan2(y / scale - cy, x / scale - cx)) % 360
     PlaceMinimapButton()
 end
 
 local function CreateMinimapButton()
-    local button = CreateFrame("Button", "PriestBiSMinimapButton", Minimap)
+    local button = CreateFrame("Button", prefix .. "MinimapButton", Minimap)
     minimapButton = button
     button:SetSize(24, 24)
     button:SetFrameLevel(Minimap:GetFrameLevel() + 8)
@@ -395,7 +400,7 @@ local function CreateMinimapButton()
     end)
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText("PriestBiS")
+        GameTooltip:SetText(titleName)
         GameTooltip:AddLine("Left-click: rankings. Right-click: options. Drag to move.", 1, 1, 1)
         GameTooltip:Show()
     end)
@@ -409,13 +414,13 @@ end
 local function CreateLauncher()
     local broker = LibStub and LibStub("LibDataBroker-1.1", true)
     local libIcon = LibStub and LibStub("LibDBIcon-1.0", true)
-    local launcher = broker and broker:NewDataObject("PriestBiS", {
+    local launcher = broker and broker:NewDataObject(addonName, {
         type = "launcher",
-        label = "PriestBiS",
+        label = titleName,
         icon = icon,
         OnClick = LauncherClick,
         OnTooltipShow = function(tip)
-            tip:AddLine("PriestBiS")
+            tip:AddLine(titleName)
             tip:AddLine("Left-click: raid rankings. Right-click: options.", 1, 1, 1)
         end,
     })
@@ -423,12 +428,12 @@ local function CreateLauncher()
         CreateMinimapButton()
         return
     end
-    libIcon:Register("PriestBiS", launcher, PriestBiSDB.minimap)
+    libIcon:Register(addonName, launcher, db.minimap)
     if libIcon.SetButtonSize and libIcon.SetButtonIcon and libIcon.SetButtonBorder and libIcon.SetButtonBackground then
-        libIcon:SetButtonSize("PriestBiS", 24)
-        libIcon:SetButtonIcon("PriestBiS", nil, 15, "CENTER")
-        libIcon:SetButtonBorder("PriestBiS", nil, 41, "TOPLEFT")
-        libIcon:SetButtonBackground("PriestBiS", nil, 16, "CENTER")
+        libIcon:SetButtonSize(addonName, 24)
+        libIcon:SetButtonIcon(addonName, nil, 15, "CENTER")
+        libIcon:SetButtonBorder(addonName, nil, 41, "TOPLEFT")
+        libIcon:SetButtonBackground(addonName, nil, 16, "CENTER")
     end
 end
 
@@ -444,9 +449,11 @@ end
 
 local function AddTooltipRanks(tooltip, itemID)
     if type(itemID) ~= "number" or IsSecret(itemID) or not ranks then return end
+    local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
+    if dev and isLoaded and isLoaded("PriestBiS") then return end
     local result = ranks[itemID]
     if not result then return end
-    local visible = PriestBiSDB.showSpecs
+    local visible = db.showSpecs
     local holy = visible ~= "shadow" and result.holy
     local shadow = visible ~= "holy" and result.shadow
     if not holy and not shadow then return end
@@ -456,7 +463,7 @@ local function AddTooltipRanks(tooltip, itemID)
     end
     local line = holy and ("Holy #" .. holy) or ""
     if shadow then line = line .. (holy and " / " or "") .. "Shadow #" .. shadow end
-    tooltip:AddDoubleLine("PriestBiS Raid (" .. data.slots[result.slot] .. ")", line, 0.68, 0.83, 1, 1, 1, 1)
+    tooltip:AddDoubleLine(titleName .. " Raid (" .. data.slots[result.slot] .. ")", line, 0.68, 0.83, 1, 1, 1, 1)
     return true
 end
 
@@ -472,7 +479,7 @@ local function InstallTooltips()
             AddTooltipRanks(tooltip, id)
         end)
     else
-        for _, name in ipairs({ "PriestBiSItemTooltip", "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2",
+        for _, name in ipairs({ prefix .. "ItemTooltip", "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2",
             "ItemRefShoppingTooltip1", "ItemRefShoppingTooltip2" }) do
             local tooltip = _G[name]
             if tooltip and tooltip:HasScript("OnTooltipSetItem") then
@@ -499,25 +506,26 @@ events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 events:SetScript("OnEvent", function(_, event)
     if event ~= "BAG_UPDATE_DELAYED" and event ~= "PLAYER_EQUIPMENT_CHANGED" then UpdateRankings() end
     if event == "PLAYER_LOGIN" then
-        if type(PriestBiSDB) ~= "table" then PriestBiSDB = {} end
-        local visible = PriestBiSDB.showSpecs
+        if type(_G[dbKey]) ~= "table" then _G[dbKey] = {} end
+        db = _G[dbKey]
+        local visible = db.showSpecs
         if visible == "holy" or visible == "shadow" then
             spec = visible
         else
-            PriestBiSDB.showSpecs = "both"
+            db.showSpecs = "both"
         end
-        local angle = PriestBiSDB.minimapAngle
+        local angle = db.minimapAngle
         if type(angle) ~= "number" or angle ~= angle or math.abs(angle) == math.huge then
             angle = math.rad(225)
         end
-        if type(PriestBiSDB.minimap) ~= "table" then
-            PriestBiSDB.minimap = { minimapPos = math.deg(angle) % 360 }
+        if type(db.minimap) ~= "table" then
+            db.minimap = { minimapPos = math.deg(angle) % 360 }
         end
-        local position = PriestBiSDB.minimap.minimapPos
+        local position = db.minimap.minimapPos
         if type(position) ~= "number" or position ~= position or math.abs(position) == math.huge then
-            PriestBiSDB.minimap.minimapPos = math.deg(angle) % 360
+            db.minimap.minimapPos = math.deg(angle) % 360
         end
-        itemTooltip = CreateFrame("GameTooltip", "PriestBiSItemTooltip", UIParent, "GameTooltipTemplate")
+        itemTooltip = CreateFrame("GameTooltip", prefix .. "ItemTooltip", UIParent, "GameTooltipTemplate")
         itemTooltip:SetClampedToScreen(true)
         itemTooltip:EnableMouse(false)
         CreateLauncher()
@@ -528,5 +536,6 @@ events:SetScript("OnEvent", function(_, event)
     end
 end)
 
-SLASH_PRIESTBIS1 = "/priestbis"
-SlashCmdList.PRIESTBIS = TogglePanel
+local slashKey = prefix:upper()
+_G["SLASH_" .. slashKey .. "1"] = dev and "/priestbisdev" or "/priestbis"
+SlashCmdList[slashKey] = TogglePanel

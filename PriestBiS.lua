@@ -44,7 +44,7 @@ local function UpdateRankings(force)
         if known[skill] ~= (professions and professions[skill]) then changed = true end
     end
     professions = known
-    if changed then lists, ranks = ns.BuildRankings(professions, db.preset) end
+    if changed then lists, ranks = ns.BuildRankings(professions, db.preset, db.mode) end
 end
 
 local function Text(parent, template, justify)
@@ -142,8 +142,8 @@ local function Render()
     end
     table.sort(known)
     panel.status:SetText("Profession filter: " .. (#known > 0 and table.concat(known, ", ") or "no relevant professions"))
-    panel.heading:SetText(data.slots[slot] .. "  |  " .. ns.labels[spec] .. " Raid")
-    local baselineName, baseline = ns.BestOwnedItem(spec, slot, ReadOwnedItems(), professions, db.preset)
+    panel.heading:SetText(data.slots[slot] .. "  |  " .. ns.labels[spec] .. " " .. ns.modeLabels[db.mode])
+    local baselineName, baseline = ns.BestOwnedItem(spec, slot, ReadOwnedItems(), professions, db.preset, db.mode)
     if baselineName and baseline > 0 then
         panel.comparison:SetText("Compared to best owned: " .. baselineName)
     elseif baselineName then
@@ -151,11 +151,11 @@ local function Render()
     else
         panel.comparison:SetText("No scored item equipped or in bags for this slot.")
     end
-    local config = data.profiles[db.preset][spec]
+    local config = data.profiles[db.mode][db.preset][spec]
     panel.footer:SetText("Website preset: " .. (ns.presetLabels[db.preset] or db.preset)
         .. "  |  5-piece " .. config.setName .. "  |  Gear: " .. data.snapshot)
     for key, button in pairs(panel.choices) do
-        if key == spec or key == slot then button:LockHighlight() else button:UnlockHighlight() end
+        if key == spec or key == slot or key == db.mode then button:LockHighlight() else button:UnlockHighlight() end
     end
     for _, value in ipairs(ns.specs) do
         panel.choices[value]:SetShown(db.showSpecs == "both")
@@ -220,6 +220,17 @@ local function CreatePanel()
             Render()
         end)
         button:SetPoint("TOPLEFT", 14 + (index - 1) * 91, -39)
+        panel.choices[value] = button
+    end
+    for index, value in ipairs(ns.modes) do
+        local button = Button(panel, 88, 23, ns.modeLabels[value], function()
+            if db.mode == value then return end
+            db.mode = value
+            UpdateRankings(true)
+            panel.scroll:SetVerticalScroll(0)
+            Render()
+        end)
+        button:SetPoint("TOPRIGHT", -14 - (#ns.modes - index) * 91, -39)
         panel.choices[value] = button
     end
     panel.status = Text(panel, "GameFontHighlightSmall")
@@ -308,7 +319,7 @@ local function RegisterOptions()
     title:SetText(titleName)
     local hint = Text(options, "GameFontHighlight")
     hint:SetPoint("TOPLEFT", 16, -52)
-    hint:SetText("Show raid rankings and tooltip ranks for:")
+    hint:SetText("Show rankings and tooltip ranks for:")
 
     local buttons, presetButtons = {}, {}
     local presetHint = Text(options, "GameFontHighlight")
@@ -489,7 +500,8 @@ local function AddTooltipRanks(tooltip, itemID)
     end
     local line = holy and ("Holy #" .. holy) or ""
     if shadow then line = line .. (holy and " / " or "") .. "Shadow #" .. shadow end
-    tooltip:AddDoubleLine(titleName .. " Raid (" .. data.slots[result.slot] .. ")", line, 0.68, 0.83, 1, 1, 1, 1)
+    tooltip:AddDoubleLine(titleName .. " " .. ns.modeLabels[db.mode] .. " (" .. data.slots[result.slot] .. ")",
+        line, 0.68, 0.83, 1, 1, 1, 1)
     return true
 end
 
@@ -533,7 +545,8 @@ events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
         if type(_G[dbKey]) ~= "table" then _G[dbKey] = {} end
         db = _G[dbKey]
-        if not data.profiles[db.preset] then db.preset = "Osiris" end
+        if not data.profiles[db.mode] then db.mode = "raid" end
+        if not data.profiles[db.mode][db.preset] then db.preset = "Osiris" end
         UpdateRankings()
         local visible = db.showSpecs
         if visible == "holy" or visible == "shadow" then

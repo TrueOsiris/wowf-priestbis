@@ -3,6 +3,8 @@ local data = ns.data
 local limit = data.rankLimit
 ns.specs = { "holy", "shadow" }
 ns.labels = { holy = "Holy", shadow = "Shadow" }
+ns.modes = { "raid", "dungeon" }
+ns.modeLabels = { raid = "Raid", dungeon = "Dungeon" }
 ns.presetLabels = { IcyVeins = "Icy Veins" }
 
 local function meetsRequirements(required, professions)
@@ -23,8 +25,8 @@ local function eligible(item, professions)
     return false
 end
 
-function ns.BestOwnedItem(spec, slot, ids, professions, preset)
-    local scoreIndex = data.profiles[preset].scoreIndex + (spec == "shadow" and 1 or 0)
+function ns.BestOwnedItem(spec, slot, ids, professions, preset, mode)
+    local scoreIndex = data.profiles[mode][preset][spec].scoreIndex
     local bestID, best
     for id in pairs(ids) do
         local item = data.ownedScores[id]
@@ -38,10 +40,10 @@ function ns.BestOwnedItem(spec, slot, ids, professions, preset)
     if bestID then return data.ownedScores[bestID][2], best end
 end
 
-function ns.BuildRankings(professions, preset)
+function ns.BuildRankings(professions, preset, mode)
     local lists, byItem = {}, {}
     for _, spec in ipairs(ns.specs) do
-        local candidates = data.profiles[preset][spec]
+        local candidates = data.profiles[mode][preset][spec]
         local slots = {}
         lists[spec] = slots
         for slot, entries in ipairs(candidates) do

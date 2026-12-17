@@ -5,8 +5,8 @@ end
 
 local allProfessions = {}
 for skill, name in pairs(ns.data.professions) do allProfessions[skill] = name end
-local unrestricted = ns.BuildRankings(allProfessions, "Osiris")
-local filtered, noRanks = ns.BuildRankings({}, "Osiris")
+local unrestricted = ns.BuildRankings(allProfessions, "Osiris", "raid")
+local filtered, noRanks = ns.BuildRankings({}, "Osiris", "raid")
 local gated, gatedProfile, gatedSlot
 assert(ns.data.rankLimit == 20)
 assert(filtered.holy and filtered.shadow, "Both raid lists are required")
@@ -170,7 +170,7 @@ local function Fire(event)
     events.scripts.OnEvent(events, event)
 end
 Fire("PLAYER_LOGIN")
-assert(PriestBiSDB.preset == "Osiris", "Existing installs default to Osiris")
+assert(PriestBiSDB.preset == "Osiris" and PriestBiSDB.mode == "raid", "Existing installs default to Osiris Raid")
 for slot = 11, 12 do
     local id = equipped[slot]
     GameTooltip:SetInventoryItem("player", slot)
@@ -185,7 +185,6 @@ PriestBiSMinimapButton.scripts.OnClick(nil, "LeftButton")
 local window = PriestBiSWindow
 assert(window:IsShown() and window.footer.text:find("5-piece Vestments of Conviction", 1, true))
 assert(window.rows[20].itemID == filtered.holy[1][20][1])
-assert(not window.choices.dungeon, "The window must not offer dungeon rankings")
 window.choices.shadow.scripts.OnClick()
 window.choices[2].scripts.OnClick()
 assert(window.rows[2].itemID == 22403, "Nacreous Shell Necklace should be #2 with Osiris Shadow Raid weights")
@@ -220,6 +219,15 @@ for _, choice in ipairs({
 end
 AssertNeckComparison("Nacreous Shell Necklace", "0.0%")
 presetOptions.Osiris.scripts.OnClick()
+AssertNeckComparison("Orb of the Darkmoon", "0.0%", "-6.8%")
+window.choices.dungeon.scripts.OnClick()
+assert(PriestBiSDB.mode == "dungeon" and window.heading.text == "Neck  |  Shadow Dungeon")
+assert(window.rows[3].itemID == 22403)
+AssertNeckComparison("Orb of the Darkmoon", "0.0%", "-13.2%")
+local dungeonTip = Frame()
+callback(dungeonTip, { id = 22403 })
+assert(dungeonTip.lines[1] == "PriestBiS Dungeon (Neck): Shadow #3")
+window.choices.raid.scripts.OnClick()
 AssertNeckComparison("Orb of the Darkmoon", "0.0%", "-6.8%")
 window.choices.holy.scripts.OnClick()
 assert(window.comparison.text:find("Animated Chain Necklace", 1, true))
@@ -299,7 +307,7 @@ callback(tip, { id = gated })
 assert(#tip.lines > 0 and table.concat(tip.lines, "\n") == table.concat(rowTip.lines, "\n"))
 
 local both, bothRanks
-for id, record in pairs(select(2, ns.BuildRankings(allProfessions, "Osiris"))) do
+for id, record in pairs(select(2, ns.BuildRankings(allProfessions, "Osiris", "raid"))) do
     if record.holy and record.shadow and noRanks[id] and noRanks[id].holy and noRanks[id].shadow then
         both, bothRanks = id, record
         break
@@ -365,7 +373,7 @@ local libs = {
     },
 }
 LibStub = function(name) return libs[name] end
-PriestBiSDB = { minimapAngle = math.rad(90), showSpecs = "shadow", preset = "Pawn" }
+PriestBiSDB = { minimapAngle = math.rad(90), showSpecs = "shadow", preset = "Pawn", mode = "dungeon" }
 local right, relayouts = true, 0
 TitanGetVar = function(name, key)
     assert(name == "PriestBiS" and key == "DisplayOnRightSide")
@@ -384,7 +392,7 @@ assert(registered == PriestBiSDB.minimap and registered.minimapPos == 90)
 assert(buttonSize == 24 and not PriestBiSMinimapButton)
 launcher.OnClick(nil, "LeftButton")
 assert(PriestBiSWindow:IsShown())
-assert(PriestBiSWindow.heading.text:find("Shadow Raid", 1, true))
+assert(PriestBiSWindow.heading.text:find("Shadow Dungeon", 1, true), "Saved content mode must load")
 assert(PriestBiSWindow.footer.text:find("Website preset: Pawn", 1, true), "Saved preset must load before opening the window")
 launcher.OnClick(nil, "RightButton")
 assert(PriestBiSWindow:IsShown())

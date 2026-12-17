@@ -1,0 +1,39 @@
+# PriestBiS patch notes
+
+Newest version first. Rankings come from the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/).
+
+## 1.2.18 (unreleased)
+
+- Osiris preset: Shadow Spell Pierce now scores **0.2** per 1% instead of 1. Holy stays at 0.
+- Rebuilt the Osiris Shadow Raid and Dungeon rankings, tooltip ranks, and owned-item comparisons for the new weight.
+
+## 1.2.17 (unreleased)
+
+- Spell Pierce weights for the Pawn (0.08), Wowhead (0.6), WowTBC (0) and Icy Veins (0.55) Shadow presets are back to their source values. Only Osiris uses the custom weight.
+
+## 1.2.16 (unreleased)
+
+- Spell Pierce now counts toward item scores: 1 point per 1% for Shadow in every preset, and 0 for Holy.
+- New **Raid** / **Dungeon** switch in the ranking window. The saved mode also applies to tooltip ranks and owned-item comparisons.
+- Tooltips name the active mode, for example `PriestBiS Dungeon (Neck)`.
+- New version scheme: the patch number goes up with every addon change.
+
+## 1.3.0
+
+- Stat weight preset options: **Osiris** (default), **Wowhead**, **Pawn**, **WowTBC**, and an estimated **Icy Veins** preset. The selected preset applies to the ranking window, tooltip ranks, and owned-item comparisons.
+- Osiris weights put Nacreous Shell Necklace at #2 for Shadow Raid, the same as the website.
+- `README.txt` was replaced by a development `README.md` with a table of contents and links to the source builds.
+
+## 1.2.1
+
+- The development copy installs from the `PriestBiS-dev` folder as **PriestBiS (Dev)**, with its own saved variables (`PriestBiSDevDB`), window, minimap button and options. It can stay installed alongside the release `PriestBiS` folder.
+
+## 1.2.0
+
+- First release, with Curse and WowUp packages built by GitHub Actions.
+- Top 20 Raid items per slot for Holy and Shadow, opened from the minimap shield, Titan Panel, or `/priestbis`.
+- Scores count five pieces of Vestments of Conviction (Holy) or Raiments of Conviction (Shadow).
+- Items that need a profession you haven't learned are filtered out automatically.
+- Item tooltips, including equipped gear, show Holy and Shadow ranks for items in the top 20.
+- Each item shows a percentage difference against the best item you own for that slot (equipped or in your bags).
+- Options to show Holy, Shadow, or both, and to align the Titan Panel entry to the right.

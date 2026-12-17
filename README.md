@@ -2,7 +2,7 @@
 
 ![PriestBiS logo featuring the Priest Tier 2 Halo of Transcendence](img/priestbis-logo.png)
 
-**Addon v1.2.20 · WoW Forever 1.60.1 · Holy and Shadow Priest**
+**Addon v1.2.21 · WoW Forever 1.60.1 and 1.60.2 · Holy and Shadow Priest**
 
 PriestBiS brings the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/) into the game. It shows the top 20 items per slot for Holy and Shadow in Raid and Dungeon view, filters out profession-locked gear you can't use, and compares each candidate with the best item you already own for that slot.
 

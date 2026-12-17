@@ -2,6 +2,10 @@
 
 Newest version first. Rankings come from the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/).
 
+## 1.2.21
+
+- The addon is now marked for both WoW Forever 1.60.1 and 1.60.2, so the game won't flag it as out of date after the update. Rankings still come from the 1.60.1 builds, because Timmer.ninja has no 1.60.2 rankings yet.
+
 ## 1.2.20
 
 - Added the PriestBiS logo to the beginning of the README.

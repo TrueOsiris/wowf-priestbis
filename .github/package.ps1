@@ -9,10 +9,10 @@ if ($versionLine.Count -ne 1 -or $versionLine[0] -notmatch '^## Version: (\d+\.\
 }
 $version = $Matches[1]
 $interfaceLine = @($toc | Where-Object { $_ -match '^## Interface:' })
-if ($interfaceLine.Count -ne 1 -or $interfaceLine[0] -notmatch '^## Interface: (1[6-9]\d{3})$') {
-    throw 'Expected exactly one WoW Forever Interface in PriestBiS.toc.'
+if ($interfaceLine.Count -ne 1 -or $interfaceLine[0] -notmatch '^## Interface: (1[6-9]\d{3}(?:, 1[6-9]\d{3})*)$') {
+    throw 'Expected one Interface line of WoW Forever interfaces in PriestBiS.toc.'
 }
-$interface = [int]$Matches[1]
+$interface = [int]($Matches[1] -split ', ' | ForEach-Object { [int]$_ } | Measure-Object -Maximum).Maximum
 $bundle = Join-Path (Join-Path $OutputDirectory 'bundle') 'PriestBiS'
 New-Item -ItemType Directory -Path $bundle -ErrorAction Stop | Out-Null
 $files = @('PriestBiS.toc')

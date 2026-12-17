@@ -7,11 +7,11 @@ Newest version first. Rankings come from the [Timmer.ninja WoW Forever builds](h
 - Osiris preset: Shadow Spell Pierce now scores **0.2** per 1% instead of 1. Holy stays at 0.
 - Rebuilt the Osiris Shadow Raid and Dungeon rankings, tooltip ranks, and owned-item comparisons for the new weight.
 
-## 1.2.17 (not released)
+## 1.2.17
 
 - Spell Pierce weights for the Pawn (0.08), Wowhead (0.6), WowTBC (0) and Icy Veins (0.55) Shadow presets are back to their source values. Only Osiris uses the custom weight.
 
-## 1.2.16 (not released)
+## 1.2.16
 
 - Stat weight preset options: **Osiris** (default), **Wowhead**, **Pawn**, **WowTBC**, and an estimated **Icy Veins** preset. The selected preset applies to the ranking window, tooltip ranks, and owned-item comparisons.
 - Osiris weights put Nacreous Shell Necklace at #2 for Shadow Raid, the same as the website.

@@ -2,6 +2,14 @@
 
 Newest version first. Rankings come from the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/).
 
+## 1.2.23
+
+- Item stats now match what the game shows. WoW Forever changed some items after release, and the item websites still listed the old numbers. Among the corrections: Premier Grand Marshal's Tome of Restoration (and the High Warlord's Tome of Mending) is +12 Stamina, Intellect and Spirit with +18 healing, not 13 with +28. The other Premier tomes, Premier Mooncloth and Voidcloth pieces, Vestments and Raiments of Conviction, Gloves of Flourishing Grace, Nighthunt Signet and about 20 more items were also corrected, and the rankings were updated to match.
+- Spell power on caster weapons now matches the game too. The game works it out from item level, which WoW Forever raised on several weapons. Premier Grand Marshal's Warhammer and High Warlord's Battle Mace are +180 healing and +60 damage, not 176 and 58. The Premier staves, mageblade and spellblade are +96, Soulrip Staff and Astralthorn Dagger are +98, and Fang of the Forlorn is 184 healing and 61 damage.
+- Removed an NPC-only staff (Monster - Staff, Lord Valthalak) that players can't get.
+- The lists now contain only WoW Forever items. Items that only the item websites list, with no trace in Forever's own data, are gone. These include Blood Ruby Pendant, Tome of Devouring Shadows, Season of Discovery leftovers and unused placeholder items.
+- Included WoW Forever's item changes of the last few days. Armor, weapon damage and on-equip bonuses now match the patched items, for example Robes and Garb of Conviction at 110 armor and Astralthorn Dagger's bonus against Elementals at 28. Frozen Shoulderpads is +22 Intellect, not 10. Nighthunt Signet no longer lists Spell Penetration. The top 10 lists didn't change.
+
 ## 1.2.22
 
 - Shift-click any item in the rankings to insert its link into an open chat message.

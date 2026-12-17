@@ -2,7 +2,7 @@
 
 ![PriestBiS logo featuring the Priest Tier 2 Halo of Transcendence](img/priestbis-logo.png)
 
-**Addon v1.2.22 · WoW Forever 1.60.1 and 1.60.2 · Holy and Shadow Priest**
+**Addon v1.2.23 · WoW Forever 1.60.1 and 1.60.2 · Holy and Shadow Priest**
 
 PriestBiS brings the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/) into the game. It shows the top 20 items per slot for Holy and Shadow in Raid and Dungeon view, filters out profession-locked gear you can't use, and compares each candidate with the best item you already own for that slot.
 
@@ -142,6 +142,6 @@ To build the release archives locally, use PowerShell with a fresh output direct
 .\.github\package.ps1 -OutputDirectory (Join-Path $env:TEMP "priestbis-release")
 ```
 
-Increment only the patch number on every addon change unless a different version is requested (`1.2.22` → `1.2.23`). Update [PriestBiS.toc](PriestBiS.toc) and the version at the top of this README, then regenerate the development TOC. Add the change at the top of [PATCHNOTES.md](PATCHNOTES.md), under a heading for the new version.
+Increment only the patch number on every addon change unless a different version is requested (`1.2.23` → `1.2.24`). Update [PriestBiS.toc](PriestBiS.toc) and the version at the top of this README, then regenerate the development TOC. Add the change at the top of [PATCHNOTES.md](PATCHNOTES.md), under a heading for the new version.
 
 The [GitHub Actions workflow](.github/workflows/release.yml) builds both ZIPs on `main`, tests the unpacked addon, and publishes the assets if that version does not already have a release. The canonical TOC version supplies both ZIP filenames, `release.json`, and the release tag. Both ZIPs install the `PriestBiS` folder. Upload the CurseForge ZIP to CurseForge manually.

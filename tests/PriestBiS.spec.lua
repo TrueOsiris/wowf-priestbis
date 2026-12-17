@@ -38,8 +38,8 @@ local function HeadScore(profile, id)
     error("Expected set piece to rank in " .. profile)
 end
 -- Halo shares Spirit and Healing; Crown shares 14 spell damage and 1% plain hit.
-assert(math.abs(HeadScore("holy", 280918) - (85.425 + 8.4)) < 1e-8)
-assert(math.abs(HeadScore("shadow", 280924) - (66.325 + 6.94)) < 1e-8)
+assert(math.abs(HeadScore("holy", 280918) - (88.035 + 8.4)) < 1e-8)
+assert(math.abs(HeadScore("shadow", 280924) - (69.785 + 6.94)) < 1e-8)
 
 local methods = {}
 for _, name in ipairs({ "SetSize", "SetWidth", "SetPoint", "ClearAllPoints", "SetFrameStrata",
@@ -188,10 +188,10 @@ assert(window:IsShown() and window.footer.text:find("5-piece Vestments of Convic
 assert(window.rows[20].itemID == filtered.holy[1][20][1])
 window.choices.shadow.scripts.OnClick()
 window.choices[2].scripts.OnClick()
-assert(window.rows[2].itemID == 22403, "Nacreous Shell Necklace should be #2 with Osiris Shadow Raid weights")
+assert(window.rows[1].itemID == 278495 and window.rows[3].itemID == 22403, "King's Covenant should be #1 and Nacreous Shell Necklace #3 with Osiris Shadow Raid weights")
 local necklaceTip = Frame()
 callback(necklaceTip, { id = 22403 })
-assert(necklaceTip.lines[1]:match("Shadow #2$"))
+assert(necklaceTip.lines[1]:match("Shadow #3$"))
 
 local function AssertNeckComparison(baseline, firstDelta, secondDelta)
     assert(window.comparison.text:find(baseline, 1, true), window.comparison.text)
@@ -201,14 +201,14 @@ end
 AssertNeckComparison("No scored item", "N/A")
 equipped[2] = 22403
 Fire("PLAYER_EQUIPMENT_CHANGED")
-AssertNeckComparison("Nacreous Shell Necklace", "+7.3%", "0.0%")
+AssertNeckComparison("Nacreous Shell Necklace", "+71.0%", "+7.3%")
 bags[4] = { 18723, 19426 }
 Fire("BAG_UPDATE_DELAYED")
-AssertNeckComparison("Orb of the Darkmoon", "0.0%", "-6.8%")
+AssertNeckComparison("Orb of the Darkmoon", "+59.3%", "0.0%")
 PriestBiSMinimapButton.scripts.OnClick(nil, "RightButton")
 local presetOptions = OptionButtons()
 for _, choice in ipairs({
-    { "Pawn", "Pawn", 18 }, { "WowTBC", "WowTBC", 3 }, { "Icy Veins", "IcyVeins", 2 }, { "Wowhead", "Wowhead", 1 },
+    { "Pawn", "Pawn", 18 }, { "WowTBC", "WowTBC", 4 }, { "Icy Veins", "IcyVeins", 3 }, { "Wowhead", "Wowhead", 2 },
 }) do
     local label, key, rank = unpack(choice)
     presetOptions[label].scripts.OnClick()
@@ -218,18 +218,18 @@ for _, choice in ipairs({
     callback(updated, { id = 22403 })
     assert(updated.lines[1]:match("Shadow #" .. rank .. "$"))
 end
-AssertNeckComparison("Nacreous Shell Necklace", "0.0%")
+AssertNeckComparison("Nacreous Shell Necklace", "+63.3%", "0.0%")
 presetOptions.Osiris.scripts.OnClick()
-AssertNeckComparison("Orb of the Darkmoon", "0.0%", "-6.8%")
+AssertNeckComparison("Orb of the Darkmoon", "+59.3%", "0.0%")
 window.choices.dungeon.scripts.OnClick()
 assert(PriestBiSDB.mode == "dungeon" and window.heading.text == "Neck  |  Shadow Dungeon")
-assert(window.rows[3].itemID == 22403)
-AssertNeckComparison("Orb of the Darkmoon", "0.0%", "-13.2%")
+assert(window.rows[4].itemID == 22403)
+AssertNeckComparison("Orb of the Darkmoon", "+44.8%", "0.0%")
 local dungeonTip = Frame()
 callback(dungeonTip, { id = 22403 })
-assert(dungeonTip.lines[1] == "PriestBiS Dungeon (Neck): Shadow #3")
+assert(dungeonTip.lines[1] == "PriestBiS Dungeon (Neck): Shadow #4")
 window.choices.raid.scripts.OnClick()
-AssertNeckComparison("Orb of the Darkmoon", "0.0%", "-6.8%")
+AssertNeckComparison("Orb of the Darkmoon", "+59.3%", "0.0%")
 window.choices.holy.scripts.OnClick()
 assert(window.comparison.text:find("Animated Chain Necklace", 1, true))
 window.choices.shadow.scripts.OnClick()
@@ -237,7 +237,7 @@ equipped[2] = nil
 bags[4] = { 18723 }
 Fire("BAG_UPDATE_DELAYED")
 assert(not noRanks[18723].shadow, "Fixture must be outside the Shadow top 20")
-AssertNeckComparison("Animated Chain Necklace", "+76.5%")
+AssertNeckComparison("Animated Chain Necklace", "+181.3%", "+76.5%")
 bags[4] = { 12019 }
 Fire("BAG_UPDATE_DELAYED")
 AssertNeckComparison("No positive comparison score: Cerulean Talisman", "N/A")

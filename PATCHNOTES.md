@@ -2,6 +2,10 @@
 
 Newest version first. Rankings come from the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/).
 
+## 1.2.20
+
+- Added the PriestBiS logo to the beginning of the README.
+
 ## 1.2.19
 
 - README now explains each stat-weight preset's source and methodology.

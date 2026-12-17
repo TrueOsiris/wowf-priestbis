@@ -2,7 +2,7 @@
 ## Title: PriestBiS
 ## Notes: Profession-filtered Holy and Shadow Priest raid and dungeon gear rankings for WoW Forever.
 ## Author: TrueOsiris
-## Version: 1.2.19
+## Version: 1.2.20
 ## SavedVariables: PriestBiSDB
 ## OptionalDeps: SexyMap, Titan, TitanClassic, LibDataBroker-1.1, LibDBIcon-1.0
 ## IconTexture: Interface\Icons\Spell_Holy_PowerWordShield

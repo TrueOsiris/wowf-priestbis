@@ -1,6 +1,6 @@
 # PriestBiS
 
-**Addon v1.2.18 · WoW Forever 1.60.1 · Holy and Shadow Priest**
+**Addon v1.2.19 · WoW Forever 1.60.1 · Holy and Shadow Priest**
 
 PriestBiS brings the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/) into the game. It shows the top 20 items per slot for Holy and Shadow in Raid and Dungeon view, filters out profession-locked gear you can't use, and compares each candidate with the best item you already own for that slot.
 
@@ -8,6 +8,7 @@ PriestBiS brings the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/
 
 ## Table of contents
 
+- [Screenshots](#screenshots)
 - [Builds](#builds)
 - [Installation](#installation)
 - [In-game controls](#in-game-controls)
@@ -15,6 +16,16 @@ PriestBiS brings the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/
 - [Development setup](#development-setup)
 - [Regenerating ranking data](#regenerating-ranking-data)
 - [Testing and releases](#testing-and-releases)
+
+## Screenshots
+
+**Rankings and item tooltips**
+
+![PriestBiS rankings window showing Holy Raid headgear, comparisons against owned gear, and an item tooltip with a Holy rank](img/priestbis.png)
+
+**Addon options**
+
+![PriestBiS options for choosing visible specs, stat-weight presets, and Titan Panel alignment](img/priestbis-options.png)
 
 ## Builds
 
@@ -46,7 +57,15 @@ Pick a specialization and equipment slot, then scroll through the top 20. Hover 
 <details open>
 <summary><strong>Stat weights and professions</strong></summary>
 
-The selected preset drives the ranking window, tooltip ranks, and owned-item comparisons for both specs. Choose the same preset and profession filters on the website to compare results. Wowhead, WowTBC, and Icy Veins presets are estimates, not published numeric weights.
+The selected preset drives the ranking window, tooltip ranks, and owned-item comparisons for both specs. Choose the same preset and profession filters on the website to compare results. The presets use different sources and methods:
+
+| Preset | Source and method |
+| --- | --- |
+| **Osiris** | Custom weights published on the [Timmer.ninja Holy and Shadow Raid and Dungeon builds](https://www.timmer.ninja/wow-forever-1.60.1/). |
+| **Pawn** | [Pawn's WoW Forever weights](https://www.curseforge.com/wow/addons/pawn). Dungeon weights are adjusted from the Raid scale for dungeon content. |
+| **Wowhead** | Approximation of the [Holy](https://www.wowhead.com/forever/guide/classes/priest/holy/stat-priority-pve-healer) and [Shadow](https://www.wowhead.com/forever/guide/classes/priest/shadow/stat-priority-pve-dps) Forever stat priorities. Wowhead gives priority order, not numeric weights. |
+| **WowTBC** | Estimates based on same-slot item comparisons in [Holy](https://wowtbc.gg/warcraftforever/bis-list/holy-priest/) and [Shadow](https://wowtbc.gg/warcraftforever/bis-list/shadow-priest/) Forever BiS lists. The site does not publish numeric weights. |
+| **Icy Veins** | Estimates based on the [Holy](https://www.icy-veins.com/wow-forever/holy-priest-healer-pve-stat-priority) and [Shadow](https://www.icy-veins.com/wow-forever/shadow-priest-ranged-dps-pve-stat-priority) Forever stat priorities. Icy Veins gives priority order, not numeric weights. |
 
 For the **Osiris** preset, Spell Pierce contributes **0.2 score points per 1% for Shadow** and **0 for Holy** in both Raid and Dungeon. Other presets retain their source-specific Shadow weights: Pawn **0.08**, Wowhead **0.6**, WowTBC **0**, and Icy Veins **0.55** per 1%. Holy Spell Pierce remains **0** for every preset. Custom weights remain editable.
 
@@ -120,6 +139,6 @@ To build the release archives locally, use PowerShell with a fresh output direct
 .\.github\package.ps1 -OutputDirectory (Join-Path $env:TEMP "priestbis-release")
 ```
 
-Increment only the patch number on every addon change unless a different version is requested (`1.2.18` → `1.2.19`). Update [PriestBiS.toc](PriestBiS.toc) and the version at the top of this README, then regenerate the development TOC. Add the change at the top of [PATCHNOTES.md](PATCHNOTES.md), under a heading for the new version.
+Increment only the patch number on every addon change unless a different version is requested (`1.2.19` → `1.2.20`). Update [PriestBiS.toc](PriestBiS.toc) and the version at the top of this README, then regenerate the development TOC. Add the change at the top of [PATCHNOTES.md](PATCHNOTES.md), under a heading for the new version.
 
 The [GitHub Actions workflow](.github/workflows/release.yml) builds both ZIPs on `main`, tests the unpacked addon, and publishes the assets if that version does not already have a release. The canonical TOC version supplies both ZIP filenames, `release.json`, and the release tag. Both ZIPs install the `PriestBiS` folder. Upload the CurseForge ZIP to CurseForge manually.

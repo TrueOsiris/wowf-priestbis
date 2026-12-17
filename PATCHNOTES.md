@@ -2,6 +2,11 @@
 
 Newest version first. Rankings come from the [Timmer.ninja WoW Forever builds](https://www.timmer.ninja/wow-forever-1.60.1/).
 
+## 1.2.19
+
+- README now explains each stat-weight preset's source and methodology.
+- Added screenshots of the rankings window and addon options to the README.
+
 ## 1.2.18
 
 - Osiris preset: Shadow Spell Pierce now scores **0.2** per 1% instead of 1. Holy stays at 0.
